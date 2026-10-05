@@ -37,3 +37,12 @@ th {
   height: 50px;
   object-fit: contain;
 }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}

@@ -56,15 +56,28 @@ export class ProductosPage implements OnInit {
   loading = false;
   error = '';
 
+  page = 1;
+  pageSize = 10;
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.total / this.pageSize));
+  }
+
   ngOnInit(): void {
     this.loadProducts();
   }
 
   loadProducts(): void {
+    if (this.loading) {
+      return;
+    }
+
     this.loading = true;
     this.error = '';
 
-    this.productService.getProducts().subscribe({
+    const skip = (this.page - 1) * this.pageSize;
+
+    this.productService.getProducts(this.pageSize, skip).subscribe({
       next: (response: ProductsResponse) => {
         this.products = response.products;
         this.total = response.total;
@@ -73,10 +86,30 @@ export class ProductosPage implements OnInit {
       },
       error: (error) => {
         console.error(error);
-        this.error = 'No se han podido cargar los productos.';
+        this.error =
+          `No se han podido cargar los productos de la página ${this.page}.`;
         this.loading = false;
         this.cdr.markForCheck();
       }
     });
+  }
+
+  changePage(newPage: number): void {
+    if (
+      this.loading ||
+      newPage < 1 ||
+      newPage > this.totalPages ||
+      newPage === this.page
+    ) {
+      return;
+    }
+
+    this.page = newPage;
+    this.loadProducts();
+  }
+
+  getStockValue(product: Product): number {
+    return product.stock * product.price *
+      (1 - product.discountPercentage / 100);
   }
 }
